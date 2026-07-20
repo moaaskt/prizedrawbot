@@ -1,0 +1,12 @@
+# Ambientes virtuais do Python
+.venv/
+__pycache__/
+*.pyc
+
+# Pastas de sessão do navegador (Segurança de login)
+perfil_bot/
+perfil_instagram/
+
+# Arquivos de log e estados locais do robô
+ja_comentados.txt
+novos_ids.txt

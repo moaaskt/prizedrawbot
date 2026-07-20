@@ -1,0 +1,13 @@
+version: '3.8'
+
+services:
+  scrapbot:
+    build: .
+    container_name: scrapbot_app
+    # Compartilha a rede do host para o container enxergar o localhost:9222 do Chrome nativo do Linux
+    network_mode: "host"
+    volumes:
+      # Sincroniza o histórico e configurações locais da máquina com o container
+      - .:/app
+    stdin_open: true # Permite interagir com o terminal (dar o ENTER do pause)
+    tty: true        # Mantém a formatação do terminal bonita
