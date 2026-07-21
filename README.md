@@ -1,5 +1,5 @@
 <p align="center">
-  <h1 align="center">🤖 scrapbot</h1>
+  <h1 align="center">🤖 prizedrawbot</h1>
   <p align="center">
     Automação resiliente de comentários no Instagram Web via Chrome DevTools Protocol
   </p>
@@ -17,7 +17,7 @@
 
 ## 📋 Sobre o Projeto
 
-O **scrapbot** é uma ferramenta de automação em Python que processa lotes de comentários em publicações do Instagram Web de forma controlada e resiliente. Ele se conecta a uma instância real do Google Chrome já aberta na sua máquina via **CDP (Chrome DevTools Protocol)**, reaproveitando sessões de login existentes sem expor credenciais.
+O **prizedrawbot* é uma ferramenta de automação em Python que processa lotes de comentários em publicações do Instagram Web de forma controlada e resiliente. Ele se conecta a uma instância real do Google Chrome já aberta na sua máquina via **CDP (Chrome DevTools Protocol)**, reaproveitando sessões de login existentes sem expor credenciais.
 
 Projetado para rodar em ambiente conteinerizado via **Docker Compose** com `network_mode: "host"`, o bot mantém persistência de estado entre execuções e implementa validação ativa pós-envio para evitar falsos positivos.
 
