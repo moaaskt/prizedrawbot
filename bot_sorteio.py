@@ -29,7 +29,13 @@ def dividir_em_grupos(lista, tamanho_grupo=5):
 
 def postar_comentario(page: Page, texto_bloco: str) -> bool:
     """
-    Executa a automação de envio com escopo estrito no formulário de comentários.
+    Executa a automação de envio de um bloco de comentários no Instagram.
+    
+    Validações de Segurança e Resiliência:
+    1. Escopo Restrito: Limita as buscas de clique estritamente dentro do <form> pai.
+    2. Simulação Humana: Intervalos aleatórios de digitação por caractere.
+    3. Detecção Ativa de Erros: Monitora alertas em 'div[role="dialog"]' e 'div[role="alert"]'.
+    4. Validação do DOM: Garante que o input foi de fato limpo pela SPA do Instagram pós-envio.
     """
     try:
         seletor_textarea = (
@@ -37,67 +43,68 @@ def postar_comentario(page: Page, texto_bloco: str) -> bool:
             'textarea[placeholder*="comentário"], textarea[placeholder*="comment"], textarea'
         )
         
-        # 1. Localiza e foca a caixa de texto
+        # 1. Localização e Foco na Caixa de Texto
         input_comentario = page.locator(seletor_textarea).first
         input_comentario.wait_for(state="visible", timeout=15000)
         
         input_comentario.click()
         input_comentario.fill("")
         
+        # 2. Simulação de Digitação Humana
         print(f" > Digitando bloco...")
         for char in texto_bloco:
             input_comentario.type(char, delay=random.randint(60, 150))
             
         print(f" > Disparando envio...")
         
-        # 2. Garante o foco no input e dispara o Enter (Ação Principal)
+        # 3. Disparo do Envio (Ação Principal + Redundância no Formulário)
         input_comentario.focus()
         input_comentario.press("Enter")
         
-        # 3. Redundância: Busca o botão "Postar" APENAS dentro do formulário do comentário (Escopo Restrito)
         try:
-            # Encontra o formulário pai (<form>) que envelopa esta caixa de texto
+            # Garante que a busca do botão 'Postar' ocorra APENAS dentro do <form> pai deste input
             form_pai = input_comentario.locator("xpath=ancestor::form")
-            
-            # Procura o botão "Postar" estritamente DENTRO deste formulário
             botao_postar = form_pai.locator('div[role="button"]:text-is("Postar"), button:text-is("Postar")').first
             
             if botao_postar.is_visible(timeout=2000):
                 botao_postar.click()
         except Exception:
-            # Se o Enter já tiver enviado, o botão desaparece e o fluxo segue normal
+            # Se o Enter já disparou o envio, o botão somes e o fluxo prossegue
             pass
         
-        # 4. Validação e monitoramento pós-envio
+        # 4. Monitoramento e Validação Pós-Envio
+        print(f" > Validando envio (aguardando limpeza do input e verificando erros)...")
         inicio_espera = time.time()
         timeout_max = 8.0
         
         while time.time() - inicio_espera < timeout_max:
-            # Verifica se há erros visíveis na interface
-            erros = page.locator('text=/não foi possível|tente novamente|erro|bloquead|could not|try again/i')
-            for i in range(erros.count()):
-                if erros.nth(i).is_visible():
-                    print(" [!] Erro visual detectado na tela do Instagram.")
+            # A) Procura bloqueios/erros exclusivamente em popups e alertas ativos
+            erros_popup = page.locator('div[role="dialog"], div[role="alert"]').locator(
+                'text=/não foi possível|tente novamente|bloquead|action blocked|try again|limit/i'
+            )
+            
+            for i in range(erros_popup.count()):
+                if erros_popup.nth(i).is_visible():
+                    print(" [!] Bloqueio real do Instagram detectado em popup/alerta.")
                     return False
             
-            # Se o texto sumiu da caixa, o comentário foi aceito
+            # B) Verifica se a SPA do Instagram limpou o conteúdo do textarea (confirmação de sucesso)
             valor_atual = input_comentario.input_value()
             if not valor_atual.strip():
+                # Garante uma janela mínima de 3 segundos para dar tempo de eventuais alertas subirem na interface
                 if time.time() - inicio_espera >= 3.0:
                     print(" [✓] Comentário confirmado e publicado com sucesso!")
                     return True
             
             time.sleep(0.5)
             
-        print(" [!] Timeout: O campo de texto não foi limpo a tempo.")
+        print(" [✗] Falha: O campo de texto do comentário não foi limpo a tempo (envio recusado).")
         return False
 
     except Exception as e:
         print(f" [✗] Erro durante a automação deste lote: {e}")
         return False
 
-
-        
 def executar_processamento():
     config = carregar_configuracao()
     url_publicacao = config["url_publicacao"]
