@@ -1,5 +1,5 @@
 <p align="center">
-  <h1 align="center">🤖 prizedrawbot</h1>
+  <h1 align="center">🤖 prizedrawbot 1.0</h1>
   <p align="center">
     Automação resiliente de comentários no Instagram Web via Chrome DevTools Protocol
   </p>
